@@ -1,0 +1,70 @@
+<!-- add header -->
+<%- include('includes/_header') %>
+<!-- end header -->
+<!-- Main section -->
+<main id="main">
+
+	<h2>Calculate Drugs to purchase</h2>
+	<p>For how many days do you want to purchase drugs?</p> <form id="drug_days"> <input type="number" id="days" value="30"> <button type="submit">Enter</button> </form>
+
+	<table id="purchase_table">	
+		<thead>
+			<tr>
+				<th>ID</th>
+				<th>Drug Name</th>
+				<th> Cards to Buy</th>
+				<th>Packs to Buy</th>
+			</tr>
+		</thead>
+		<tbody>
+			<!-- Loop through drugs -->
+			<% for(let i = 0; i < drugs.length; i++) {%>
+			<% let days = 30; %>
+			<% let pills = days*drugs[i].perDay; %>
+			<tr>
+				<td><%= i + 1 %></td>
+				<td><%= drugs[i].name %></td>
+				<td>
+        <!-- Cards to Buy -->
+        <input type="number" min="1" max="<%= drugs[i].card %>" value="1" class="qty-input" data-id="<%= drugs[i]._id %>">
+        <button class="purchase" data-id="<%= drugs[i]._id %>">Mua</button>
+      </td>
+				<td><%= Math.ceil(pills/drugs[i].pack) %></td>
+			</tr>
+			<% } %> <!--  End loop -->
+		</tbody>
+	</table>
+</main>
+<!-- End main section -->
+<!-- add footer -->
+<%- include('includes/_footer') %>
+<!-- end footer-->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".purchase").forEach(btn => {
+    btn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      const id = btn.getAttribute("data-id");
+      const qtyInput = document.querySelector(`.qty-input[data-id="${id}"]`);
+      const qty = qtyInput ? qtyInput.value : 1;
+      if (!qty || isNaN(qty) || qty <= 0) return alert("Nhập số lượng hợp lệ!");
+
+      if (!confirm(`Bạn chắc chắn muốn mua ${qty} card thuốc này?`)) return;
+
+      try {
+        const res = await fetch(`/api/drugs/${id}/purchase`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ quantity: Number(qty) })
+        });
+        const data = await res.json();
+        alert(data.message);
+        if(res.ok) location.reload();
+      } catch (err) {
+        alert("Mua hàng thất bại!");
+      }
+    });
+  });
+});
+</script>
+
